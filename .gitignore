@@ -1,0 +1,10 @@
+# Ignore massive database and storage files
+seafile-data/
+
+# Ignore embedded third-party repositories
+dify/
+
+# Ignore Python cache and environment variables
+__pycache__/
+*.pyc
+.env

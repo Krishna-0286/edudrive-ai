@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:10.11
+    container_name: seafile-mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=db_dev_password
+      - MYSQL_LOG_CONSOLE=true
+    volumes:
+      - ./seafile-data/db:/var/lib/mysql
+    networks:
+      - edudrive_net
+
+  memcached:
+    image: memcached:1.6
+    container_name: seafile-memcached
+    entrypoint: memcached -m 256
+    networks:
+      - edudrive_net
+
+  seafile:
+    image: seafileltd/seafile-mc:latest
+    container_name: seafile-server
+    ports:
+      - "80:80"
+    environment:
+      - DB_HOST=db
+      - DB_ROOT_PASSWD=db_dev_password
+      - TIME_ZONE=Asia/Kolkata
+      - SEAFILE_ADMIN_EMAIL=admin@edudrive.local
+      - SEAFILE_ADMIN_PASSWORD=admin_password
+      - SEAFILE_SERVER_LETSENCRYPT=false
+    volumes:
+      - ./seafile-data/app:/shared
+    depends_on:
+      - db
+      - memcached
+    networks:
+      - edudrive_net
+
+networks:
+  edudrive_net:
+    driver: bridge
